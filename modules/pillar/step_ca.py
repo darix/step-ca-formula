@@ -120,13 +120,17 @@ class StepCACLient:
             # TODO: move this to a function
             #
             #
-            if "crv" in cert_data["config"] and not("kty" in cert_data["config"]):
+            if ("curve" in cert_data["config"] or "crv" in cert_data["config"]) and not("kty" in cert_data["config"]):
                 cert_data["config"]["kty"] = "EC"
+
+            if cert_data["config"].get("kty", "EC") == "EC" and not("crv" in cert_data["config"] or "curve" in cert_data["config"]):
+                cert_data["config"]["curve"] = "P-384"
+
             for option_name, value in cert_data["config"].items():
                 config_items.append('--{option_name}="{value}"'.format(option_name=option_name, value=value))
             return " ".join(config_items)
         else:
-            return ""
+            return "--curve=P-384 --kty=EC"
 
     def master_setting_or_pillar_or_default(self, setting_name, pillar_path, default_value):
 
